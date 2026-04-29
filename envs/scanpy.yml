@@ -1,0 +1,14 @@
+name: scanpy-env
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - scanpy=1.10
+  - anndata
+  - matplotlib
+  - pandas
+  - numpy
+  - scipy
+  - python-igraph
+  - leidenalg

@@ -1,0 +1,6 @@
+sample_id,matrix_dir,condition,donor_group,citation
+GSM2560245_A,TO_BE_FILLED_BY_PIPELINE,unstimulated,batch1,Kang et al. 2018 Nat Biotechnol doi:10.1038/nbt.4042
+GSM2560246_B,TO_BE_FILLED_BY_PIPELINE,unstimulated,batch1,Kang et al. 2018 Nat Biotechnol doi:10.1038/nbt.4042
+GSM2560247_C,TO_BE_FILLED_BY_PIPELINE,unstimulated,batch1,Kang et al. 2018 Nat Biotechnol doi:10.1038/nbt.4042
+GSM2560248_2_1,TO_BE_FILLED_BY_PIPELINE,control,batch2,Kang et al. 2018 Nat Biotechnol doi:10.1038/nbt.4042
+GSM2560249_2_2,TO_BE_FILLED_BY_PIPELINE,ifn_beta,batch2,Kang et al. 2018 Nat Biotechnol doi:10.1038/nbt.4042

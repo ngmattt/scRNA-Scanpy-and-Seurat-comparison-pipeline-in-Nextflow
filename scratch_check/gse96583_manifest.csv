@@ -1,0 +1,6 @@
+sample_id,matrix_dir,condition,donor_group,citation
+GSM2560245_A,scratch_check/gse96583_prepared/GSM2560245_A/filtered_feature_bc_matrix,unstimulated,batch1,Kang et al. 2018 Nat Biotechnol doi:10.1038/nbt.4042
+GSM2560246_B,scratch_check/gse96583_prepared/GSM2560246_B/filtered_feature_bc_matrix,unstimulated,batch1,Kang et al. 2018 Nat Biotechnol doi:10.1038/nbt.4042
+GSM2560247_C,scratch_check/gse96583_prepared/GSM2560247_C/filtered_feature_bc_matrix,unstimulated,batch1,Kang et al. 2018 Nat Biotechnol doi:10.1038/nbt.4042
+GSM2560248_2_1,scratch_check/gse96583_prepared/GSM2560248_2_1/filtered_feature_bc_matrix,control,batch2,Kang et al. 2018 Nat Biotechnol doi:10.1038/nbt.4042
+GSM2560249_2_2,scratch_check/gse96583_prepared/GSM2560249_2_2/filtered_feature_bc_matrix,ifn_beta,batch2,Kang et al. 2018 Nat Biotechnol doi:10.1038/nbt.4042

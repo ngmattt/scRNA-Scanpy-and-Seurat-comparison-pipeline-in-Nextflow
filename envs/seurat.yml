@@ -1,0 +1,10 @@
+name: seurat-env
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.3
+  - r-seurat=5.1
+  - r-optparse
+  - r-jsonlite
+  - r-ggplot2

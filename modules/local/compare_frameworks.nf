@@ -22,6 +22,7 @@ process COMPARE_FRAMEWORKS {
     path "cell_type_composition.csv", emit: composition_csv
     path "pseudobulk_feasibility.csv", emit: pseudobulk_feasibility_csv
     path "signature_overlap.csv", emit: signature_overlap_csv
+    path "comparison_figures", emit: comparison_figures
 
     script:
     """
@@ -42,6 +43,7 @@ process COMPARE_FRAMEWORKS {
       --condition-de-overlap-csv condition_de_overlap.csv \
       --composition-csv cell_type_composition.csv \
       --pseudobulk-feasibility-csv pseudobulk_feasibility.csv \
-      --signature-overlap-csv signature_overlap.csv
+      --signature-overlap-csv signature_overlap.csv \
+      --figdir comparison_figures
     """
 }

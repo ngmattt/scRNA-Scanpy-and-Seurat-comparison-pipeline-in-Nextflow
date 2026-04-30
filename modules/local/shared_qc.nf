@@ -10,6 +10,7 @@ process SHARED_QC {
     path "sample_qc_summary.csv", emit: sample_qc_csv
     path "cell_qc_metrics.csv", emit: cell_qc_csv
     path "doublet_calls.csv", emit: doublet_calls_csv
+    path "qc_figures", emit: qc_figures
 
     script:
     """
@@ -18,6 +19,7 @@ process SHARED_QC {
       --sample-qc sample_qc_summary.csv \
       --cell-qc cell_qc_metrics.csv \
       --doublets doublet_calls.csv \
+      --figdir qc_figures \
       --species "${params.species}"
     """
 }

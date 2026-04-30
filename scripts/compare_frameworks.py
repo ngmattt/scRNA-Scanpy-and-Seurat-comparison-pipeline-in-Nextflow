@@ -5,7 +5,10 @@ import csv
 import json
 from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")
 import pandas as pd
+from matplotlib import pyplot as plt
 
 
 IFN_SIGNATURE = {"ISG15", "IFIT1", "IFIT3", "MX1", "IFI6", "IFITM1", "OAS1", "OASL", "STAT1", "IRF7"}
@@ -30,6 +33,7 @@ def parse_args():
     parser.add_argument("--composition-csv", required=True)
     parser.add_argument("--pseudobulk-feasibility-csv", required=True)
     parser.add_argument("--signature-overlap-csv", required=True)
+    parser.add_argument("--figdir", required=True)
     return parser.parse_args()
 
 
@@ -162,6 +166,62 @@ def build_signature_overlap(scanpy_de, seurat_de, output_csv):
     return out
 
 
+def write_comparison_figures(correspondence, de_overlap, composition_df, signature_df, figdir):
+    figdir.mkdir(parents=True, exist_ok=True)
+
+    if not correspondence.empty:
+        top = correspondence.head(12).copy()
+        labels = [f"S{row.cluster_scanpy}-R{row.cluster_seurat}" for row in top.itertuples()]
+        plt.figure(figsize=(10, 4))
+        plt.bar(labels, top["jaccard_index"], color="#457b9d")
+        plt.xticks(rotation=45, ha="right")
+        plt.ylabel("Jaccard index")
+        plt.title("Top Scanpy-Seurat cluster correspondences")
+        plt.tight_layout()
+        plt.savefig(figdir / "cluster_correspondence_jaccard.png", dpi=150)
+        plt.close()
+
+    if not de_overlap.empty:
+        top = de_overlap.head(12).copy()
+        plt.figure(figsize=(8, 4))
+        plt.bar(top["cell_type"], top["overlap_count"], color="#2a9d8f")
+        plt.xticks(rotation=45, ha="right")
+        plt.ylabel("Shared top DE genes")
+        plt.title("DE overlap by cell type")
+        plt.tight_layout()
+        plt.savefig(figdir / "de_overlap_by_celltype.png", dpi=150)
+        plt.close()
+
+    if not composition_df.empty:
+        top = composition_df.copy()
+        pivot = top.pivot_table(index="sample_id", columns="predicted_cell_type", values="fraction_within_sample", aggfunc="sum", fill_value=0)
+        bottom = None
+        plt.figure(figsize=(10, 5))
+        for cell_type in pivot.columns:
+            values = pivot[cell_type].values
+            plt.bar(pivot.index, values, bottom=bottom, label=cell_type)
+            bottom = values if bottom is None else bottom + values
+        plt.xticks(rotation=45, ha="right")
+        plt.ylabel("Fraction within sample")
+        plt.title("Cell type composition by sample")
+        plt.legend(bbox_to_anchor=(1.02, 1), loc="upper left", fontsize=7)
+        plt.tight_layout()
+        plt.savefig(figdir / "celltype_composition_by_sample.png", dpi=150)
+        plt.close()
+
+    if not signature_df.empty:
+        sig = signature_df.head(12).copy()
+        labels = [f"{row.framework}:{row.cell_type}" for row in sig.itertuples()]
+        plt.figure(figsize=(10, 4))
+        plt.bar(labels, sig["interferon_gene_count"], color="#e76f51")
+        plt.xticks(rotation=45, ha="right")
+        plt.ylabel("IFN genes detected")
+        plt.title("Interferon signature recovery")
+        plt.tight_layout()
+        plt.savefig(figdir / "interferon_signature_recovery.png", dpi=150)
+        plt.close()
+
+
 def main():
     args = parse_args()
     manifest_df = load_csv_df(args.manifest)
@@ -196,6 +256,7 @@ def main():
 
     pseudobulk_df = build_pseudobulk_feasibility(manifest_df, scanpy_assignments, args.pseudobulk_feasibility_csv)
     signature_df = build_signature_overlap(scanpy_de, seurat_de, args.signature_overlap_csv)
+    write_comparison_figures(correspondence, de_overlap, composition_df, signature_df, Path(args.figdir))
 
     with open(args.output_csv, "w", newline="") as handle:
         writer = csv.writer(handle)
@@ -263,6 +324,7 @@ def main():
             "- Matching QC and doublet filtering across frameworks improve fairness of the comparison.",
             "- Cluster correspondence is more informative than comparing cluster counts alone.",
             "- Condition-level DE is exploratory here; replicate-aware pseudobulk inference depends on enough independent replicates per condition.",
+            "- Comparison figures are written to the comparison figure directory for direct inspection.",
         ]
     )
     Path(args.output_md).write_text("\n".join(md_lines))

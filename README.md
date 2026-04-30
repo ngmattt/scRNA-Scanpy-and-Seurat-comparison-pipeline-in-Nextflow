@@ -1,5 +1,7 @@
 # scRNA Nextflow Comparison Pipeline
 
+This repository contains a reproducible single-cell RNA-seq analysis pipeline built in Nextflow. It uses the same published dataset as input for both Scanpy and Seurat so researchers can compare preprocessing, clustering, annotation, differential-expression signals, and downstream biological interpretation across the two frameworks in one workflow.
+
 This project is a starter scaffold for a full single-cell RNA-seq workflow in Nextflow, with Scanpy and Seurat run in parallel on the same inputs so you can compare the two ecosystems directly.
 
 The default dataset in this workspace is **GSE96583**, a public PBMC scRNA-seq study from:
@@ -94,6 +96,7 @@ If you prefer Conda later, the original environment files are still available:
 - Cell type composition summaries
 - Interferon-signature recovery summaries
 - Pseudobulk feasibility reporting for replicate-aware downstream inference
+- Automatic figure generation for QC, framework-specific diagnostics, and comparison outputs
 
 ## Notes
 

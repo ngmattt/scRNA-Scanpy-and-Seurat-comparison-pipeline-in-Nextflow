@@ -208,6 +208,50 @@ def write_cluster_resolution_summary(adata, resolutions, output_csv):
     pd.DataFrame(rows).to_csv(output_csv, index=False)
 
 
+def write_summary_figures(adata, assignments_df, outdir):
+    figures_dir = outdir / "figures"
+    figures_dir.mkdir(parents=True, exist_ok=True)
+
+    cluster_counts = adata.obs["leiden"].value_counts().sort_index()
+    plt.figure(figsize=(8, 4))
+    plt.bar(cluster_counts.index.astype(str), cluster_counts.values, color="#457b9d")
+    plt.xlabel("Leiden cluster")
+    plt.ylabel("Cells")
+    plt.title("Scanpy cluster sizes")
+    plt.tight_layout()
+    plt.savefig(figures_dir / "scanpy_cluster_sizes.png", dpi=150)
+    plt.close()
+
+    celltype_counts = assignments_df["predicted_cell_type"].value_counts()
+    plt.figure(figsize=(8, 4))
+    plt.bar(celltype_counts.index.astype(str), celltype_counts.values, color="#2a9d8f")
+    plt.xticks(rotation=45, ha="right")
+    plt.ylabel("Cells")
+    plt.title("Scanpy predicted cell types")
+    plt.tight_layout()
+    plt.savefig(figures_dir / "scanpy_celltype_counts.png", dpi=150)
+    plt.close()
+
+    condition_order = ["baseline", "stimulated"]
+    data = [
+        adata.obs.loc[adata.obs["condition_group"] == condition, "ifn_score"].to_numpy()
+        for condition in condition_order
+    ]
+    plt.figure(figsize=(6, 4))
+    plt.boxplot(data, labels=condition_order)
+    plt.ylabel("IFN module score")
+    plt.title("Scanpy IFN score by condition")
+    plt.tight_layout()
+    plt.savefig(figures_dir / "scanpy_ifn_score_by_condition.png", dpi=150)
+    plt.close()
+
+    sc.pl.umap(adata, color=["condition_group"], show=False, save=False)
+    plt.savefig(figures_dir / "scanpy_umap_by_condition.png", bbox_inches="tight", dpi=150)
+    plt.close("all")
+
+    return figures_dir
+
+
 def main():
     args = parse_args()
     outdir = Path(args.outdir)
@@ -255,6 +299,7 @@ def main():
     annotation_df = annotate_clusters(adata, marker_sets, annotations_path)
     assignments_df = write_cell_assignments(adata, annotation_df, assignments_path)
     de_results = write_condition_de(adata, assignments_df, de_path)
+    figures_dir = write_summary_figures(adata, assignments_df, outdir)
 
     cluster_counts = adata.obs["leiden"].value_counts().sort_index().to_dict()
     summary = {
@@ -272,6 +317,7 @@ def main():
             "cell_assignments_csv": str(assignments_path),
             "condition_de_csv": str(de_path),
             "cluster_resolutions_csv": str(cluster_resolution_path),
+            "figures_dir": str(figures_dir),
         },
         "cluster_annotations": annotation_df.to_dict(orient="records"),
         "de_cell_types": sorted({row["cell_type"] for row in de_results}),

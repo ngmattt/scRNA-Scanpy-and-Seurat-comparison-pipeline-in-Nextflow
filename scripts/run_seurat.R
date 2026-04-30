@@ -44,6 +44,8 @@ option_list <- list(
 
 opt <- parse_args(OptionParser(option_list = option_list))
 dir.create(opt$outdir, recursive = TRUE, showWarnings = FALSE)
+figures_dir <- file.path(opt$outdir, "figures")
+dir.create(figures_dir, recursive = TRUE, showWarnings = FALSE)
 
 manifest <- read.csv(opt$manifest, stringsAsFactors = FALSE)
 doublets <- read.csv(opt$doublets, stringsAsFactors = FALSE)
@@ -211,6 +213,26 @@ png(umap_path, width = 1800, height = 1200, res = 180)
 print(DimPlot(combined, reduction = "umap", group.by = "seurat_clusters"))
 dev.off()
 
+png(file.path(figures_dir, "seurat_umap_by_condition.png"), width = 1800, height = 1200, res = 180)
+print(DimPlot(combined, reduction = "umap", group.by = "condition_group"))
+dev.off()
+
+cluster_sizes <- table(Idents(combined))
+cluster_size_df <- data.frame(cluster = names(cluster_sizes), cells = as.integer(cluster_sizes))
+png(file.path(figures_dir, "seurat_cluster_sizes.png"), width = 1800, height = 1200, res = 180)
+print(ggplot(cluster_size_df, aes(x = cluster, y = cells)) + geom_col(fill = "#457b9d") + theme_minimal() + labs(title = "Seurat cluster sizes", x = "Cluster", y = "Cells"))
+dev.off()
+
+celltype_count_df <- as.data.frame(table(assignments_df$predicted_cell_type), stringsAsFactors = FALSE)
+colnames(celltype_count_df) <- c("cell_type", "cells")
+png(file.path(figures_dir, "seurat_celltype_counts.png"), width = 1800, height = 1200, res = 180)
+print(ggplot(celltype_count_df, aes(x = reorder(cell_type, cells), y = cells)) + geom_col(fill = "#2a9d8f") + coord_flip() + theme_minimal() + labs(title = "Seurat predicted cell types", x = "Cell type", y = "Cells"))
+dev.off()
+
+png(file.path(figures_dir, "seurat_ifn_score_by_condition.png"), width = 1800, height = 1200, res = 180)
+print(ggplot(data.frame(condition_group = combined$condition_group, ifn_score = combined$ifn_score), aes(x = condition_group, y = ifn_score, fill = condition_group)) + geom_boxplot(outlier.size = 0.4) + theme_minimal() + labs(title = "Seurat IFN score by condition", x = "Condition", y = "IFN module score"))
+dev.off()
+
 rds_path <- file.path(opt$outdir, "seurat_processed.rds")
 saveRDS(combined, file = rds_path)
 markers_path <- file.path(opt$outdir, "seurat_cluster_markers.csv")
@@ -224,7 +246,6 @@ write.csv(assignments_df, file = assignments_path, row.names = FALSE, quote = TR
 write.csv(de_df, file = de_path, row.names = FALSE, quote = TRUE)
 write.csv(cluster_resolution_df, file = cluster_resolution_path, row.names = FALSE, quote = TRUE)
 
-cluster_sizes <- table(Idents(combined))
 cluster_list <- as.list(as.integer(cluster_sizes))
 names(cluster_list) <- names(cluster_sizes)
 
@@ -242,7 +263,8 @@ summary <- list(
     cluster_annotations_csv = annotations_path,
     cell_assignments_csv = assignments_path,
     condition_de_csv = de_path,
-    cluster_resolutions_csv = cluster_resolution_path
+    cluster_resolutions_csv = cluster_resolution_path,
+    figures_dir = figures_dir
   ),
   cluster_annotations = annotation_df,
   de_cell_types = sort(unique(as.character(de_df$cell_type))),

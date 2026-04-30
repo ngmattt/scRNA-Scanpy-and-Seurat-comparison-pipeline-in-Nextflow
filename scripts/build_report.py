@@ -79,6 +79,8 @@ def main():
         "",
         f"- Scanpy artifacts: `{scanpy['artifacts']}`",
         f"- Seurat artifacts: `{seurat['artifacts']}`",
+        "- QC figures: `qc_figures/` in the QC output directory",
+        "- Comparison figures: `comparison_figures/` in the comparison output directory",
         "",
         "## Sample QC",
         "",

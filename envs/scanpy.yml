@@ -12,3 +12,4 @@ dependencies:
   - scipy
   - python-igraph
   - leidenalg
+  - scrublet

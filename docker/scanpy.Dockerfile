@@ -23,6 +23,7 @@ RUN pip install \
     pandas \
     python-igraph \
     scanpy==1.10.2 \
-    scipy
+    scipy \
+    scrublet
 
 WORKDIR /workspace

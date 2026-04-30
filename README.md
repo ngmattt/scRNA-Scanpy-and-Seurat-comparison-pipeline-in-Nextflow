@@ -10,9 +10,10 @@ Kang, H. M., Subramaniam, M., Targ, S. et al. *Multiplexed droplet single-cell R
 
 1. Converts the GEO `GSE96583_RAW.tar` release into per-sample 10x-style directories.
 2. Validates a sample manifest that points to those prepared matrix directories.
-3. Runs a standard Scanpy workflow in Python.
-4. Runs a standard Seurat workflow in R.
-5. Produces a side-by-side comparison table and summary report.
+3. Runs shared sample-level QC and doublet detection before framework-specific analysis.
+4. Runs matched Scanpy and Seurat workflows with normalization, HVG selection, PCA, graph clustering, UMAP, marker discovery, and heuristic PBMC annotation.
+5. Compares cluster correspondence, condition-specific differential expression overlap, cell type composition, interferon-signature recovery, and pseudobulk feasibility.
+6. Produces a side-by-side summary report.
 
 ## Project layout
 
@@ -82,17 +83,23 @@ If you prefer Conda later, the original environment files are still available:
 ./nextflow run main.nf -profile conda,standard --outdir results
 ```
 
-## Comparison ideas to add next
+## Current workflow coverage
 
-- Marker gene overlap between Scanpy Leiden clusters and Seurat graph clusters
-- Cell type annotation agreement
-- Batch correction branches such as Harmony, BBKNN, scVI, or Seurat SCT integration
-- Differential expression overlap by condition within matched cell states
+- Input preparation and manifest validation
+- Shared QC and doublet detection
+- Standard Scanpy and Seurat clustering workflows
+- Marker genes and first-pass cell type annotation
+- Cluster correspondence across frameworks
+- Exploratory control-vs-IFN-beta DE within predicted cell types
+- Cell type composition summaries
+- Interferon-signature recovery summaries
+- Pseudobulk feasibility reporting for replicate-aware downstream inference
 
 ## Notes
 
 - The current scaffold now converts the downloaded GEO files into 10x-style directories before analysis.
-- The Scanpy and Seurat scripts use a straightforward baseline workflow so you can compare defaults before adding more advanced methods.
+- The shared QC stage improves fairness of the Scanpy-vs-Seurat comparison by applying the same doublet calls to both branches.
+- The Scanpy and Seurat scripts use matched baseline workflows so you can compare defaults before adding more advanced methods.
 - The Docker profile expects three local images named `scrna-nextflow-scanpy:0.1.0`, `scrna-nextflow-seurat:0.1.0`, and `scrna-nextflow-report:0.1.0`.
 - The helper scripts live in `scripts/` instead of Nextflow's special `bin/` directory because this workspace path contains spaces and containerized runs handle that more reliably.
-- If you want, the next step can be adding dataset download, Cell Ranger outputs, multi-sample integration, or a richer report layer.
+- Because this dataset has limited independent condition replicates, the pipeline reports pseudobulk feasibility explicitly instead of over-claiming formal replicate-aware DE where the study design is insufficient.
